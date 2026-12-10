@@ -1,0 +1,26 @@
+# Which LINDDUN threat types the structured pipeline asks about, at which position of an interaction.
+#   S  = source of the interaction, DF = the data flow itself, D = destination
+#
+# DEFAULT: every category at every position. This is deliberately over-inclusive: the LLM is told
+# it may answer "no applicable threat". Before you run Stage B, edit this file to match the
+# LINDDUN mapping table you used in Part 2, and note in your report what you changed and why.
+# Fewer cells = fewer calls = less cost, but possibly missed threats.
+
+categories:
+  L:  {name: Linking,                        positions: [S, DF, D]}
+  I:  {name: Identifying,                    positions: [S, DF, D]}
+  Nr: {name: Non-repudiation,                positions: [S, DF, D]}
+  D:  {name: Detecting,                      positions: [S, DF, D]}
+  DD: {name: Data disclosure,                positions: [S, DF, D]}
+  U:  {name: Unawareness & unintervenability, positions: [S, DF, D]}
+  Nc: {name: Non-compliance,                 positions: [S, DF, D]}
+
+# Short definitions used in prompts and as retrieval queries over the threat trees.
+definitions:
+  L:  "Learning more about an individual or group by associating data items or user actions (linked data via identifiers, linkable data via combination, profiling or inference)."
+  I:  "Learning the identity of an individual, through identified data, identifiable data, or inference."
+  Nr: "Being able to attribute a claim or action to an individual, through attributable data or evidence the individual cannot deny."
+  D:  "Deducing the involvement of an individual through observation, e.g. that a record, account, or communication exists."
+  DD: "Excessive collection, storage, processing or sharing of personal data (unnecessary data types, volume, unnecessary processing, retention, disclosure)."
+  U:  "Insufficient informing, involving or empowering individuals in the processing of their personal data (transparency, control, access, rectification, erasure)."
+  Nc: "Deviating from privacy and data protection best practices, standards and legislation (e.g. COPPA, GDPR, policy vs. practice gaps, lack of data minimisation, missing security)."

@@ -1,0 +1,33 @@
+# FORMAT EXAMPLE ONLY - a made-up step-counter app, not KidsTube.
+# Copy to inputs/my_dfd.yaml and replace it with YOUR KidsTube L1 DFD from Part 1.
+# Use the same element names and interaction numbers as your diagram, so the
+# LLM's table and your manual table line up.
+
+system: StepPal (example)
+
+elements:
+  - {id: E1, name: User,                 type: external_entity}
+  - {id: E2, name: Insurance partner,    type: external_entity}
+  - {id: P1, name: Mobile app,           type: process}
+  - {id: P2, name: Sync API,             type: process}
+  - {id: DS1, name: Activity database,   type: data_store}
+
+interactions:
+  - id: 1
+    source: E1
+    destination: P1
+    data: "email, password, daily step counts, GPS traces"
+  - id: 2
+    source: P1
+    destination: P2
+    data: "auth token, step counts, GPS traces, device ID"
+    notes: "sent every 15 minutes over HTTPS"
+  - id: 3
+    source: P2
+    destination: DS1
+    data: "user ID, step counts, GPS traces, timestamps"
+  - id: 4
+    source: DS1
+    destination: E2
+    data: "weekly activity summary per user ID"
+    notes: "described in the privacy policy as 'aggregated', but keyed by user ID"

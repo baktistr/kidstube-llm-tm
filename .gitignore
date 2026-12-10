@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+outputs/*
+!outputs/.gitkeep
+inputs/*.pdf
+inputs/my_*
+.env

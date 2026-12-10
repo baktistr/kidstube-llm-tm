@@ -1,0 +1,36 @@
+llm:
+  provider: mock            # mock | anthropic | openai   (openai also covers Ollama / vLLM / LM Studio)
+  model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, llama3.1:8b
+  temperature: 0.2
+  max_tokens: 2000
+  base_url: null            # e.g. http://localhost:11434/v1 for Ollama
+  # Extra provider parameters, passed through to the API unchanged. Names must be ones your
+  # provider accepts, or the call fails. Examples:
+  #   anthropic: top_p, top_k, stop_sequences
+  #   openai:    top_p, seed, stop, presence_penalty, frequency_penalty
+  # Some models reject temperature (e.g. reasoning models); set temperature: null for those.
+  params: {}
+
+inputs:
+  # System documentation (KidsTube engineering doc + privacy policy). PDF, .md or .txt.
+  # Add source code files here too if you exported them from the VM (secrets are redacted).
+  system_docs:
+    - inputs/*.pdf
+    - inputs/*.md
+    - inputs/*.txt
+  # Official LINDDUN threat trees from linddun.org (PDF or text). One file per category is ideal.
+  threat_trees:
+    - inputs/linddun_trees/*
+  dfd: inputs/my_dfd.yaml
+  mapping: linddun_mapping.yaml
+
+retrieval:
+  enabled: true             # set false for the "no RAG" ablation (Stage B variant)
+  chunk_size: 1200
+  chunk_overlap: 200
+  top_k_system: 5           # chunks of KidsTube docs per call
+  top_k_trees: 4            # chunks of threat-tree text per call
+
+run:
+  max_calls: 400            # safety stop so nobody burns their budget by accident
+  out_dir: outputs/baseline # give every experiment its own folder so runs never overwrite each other

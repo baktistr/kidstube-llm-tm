@@ -1,0 +1,6 @@
+# Stage D: higher temperature. Compare against the baseline (0.2) for stability and hallucinations.
+extends: config.yaml
+llm:
+  temperature: 1.0
+run:
+  out_dir: outputs/temp_high

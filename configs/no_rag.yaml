@@ -1,0 +1,6 @@
+# Stage D: no retrieval. The model sees only the interaction description, no docs or threat trees.
+extends: config.yaml
+retrieval:
+  enabled: false
+run:
+  out_dir: outputs/no_rag

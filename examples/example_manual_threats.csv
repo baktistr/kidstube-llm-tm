@@ -1,0 +1,4 @@
+#,Interaction,Originator,ID,Threat Title,Description,Assumptions
+1,2,DF,L.1.1,Unique identifier,"Device ID and auth token travel with every sync, so all activity is linked to one profile.",Device ID is a hardware identifier.
+2,3,D,DD.3,Excessive data storage,"Full GPS traces are retained although only step counts are needed for the feature.",No retention limit is configured.
+3,4,S,I.2,Identifiable data,"Summaries keyed by user ID can be re-identified by the insurer.",Insurer already knows its customers' user IDs.
