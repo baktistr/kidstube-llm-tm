@@ -2,6 +2,8 @@
 __pycache__/
 outputs/*
 !outputs/.gitkeep
-inputs/*.pdf
-inputs/my_*
 .env
+inputs/**
+!inputs/*/
+!inputs/README.md
+!inputs/linddun_trees/.gitkeep
