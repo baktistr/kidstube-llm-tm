@@ -1,6 +1,6 @@
 # kidstube-llm-tm
 
-A deliberately small LLM-assisted LINDDUN threat modelling pipeline for the KidsTube homework (Part 5).
+A deliberately small LLM-assisted LINDDUN threat modelling pipeline for KidsTube, continuing the threat modelling work from HW2.
 About 500 lines of Python you can read in one sitting. It is a teaching tool, not a product: the point is
 to see *where* an LLM helps and *where* it fails compared to the threat model you built by hand.
 
