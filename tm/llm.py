@@ -4,6 +4,8 @@ Supported providers (set in config.yaml -> llm.provider):
   - anthropic : Claude models, needs ANTHROPIC_API_KEY
   - openai    : OpenAI or any OpenAI-compatible server (Ollama, vLLM, LM Studio)
                 needs OPENAI_API_KEY (any string for local servers) and optional base_url
+  - gemini    : Google Gemini models, needs GEMINI_API_KEY (from aistudio.google.com).
+                Uses Google's OpenAI-compatible endpoint, so it needs the openai package
   - mock      : offline canned answers, for testing the pipeline without spending credits
 """
 from __future__ import annotations
@@ -12,6 +14,8 @@ import json
 import os
 import time
 from dataclasses import dataclass, field
+
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
 
 @dataclass
@@ -39,6 +43,12 @@ class LLM:
         elif self.provider == "openai":
             from openai import OpenAI  # pip install openai
             self._client = OpenAI(base_url=self.base_url) if self.base_url else OpenAI()
+        elif self.provider == "gemini":
+            from openai import OpenAI  # pip install openai
+            key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+            if not key:
+                raise ValueError("Set GEMINI_API_KEY to use the gemini provider")
+            self._client = OpenAI(api_key=key, base_url=self.base_url or GEMINI_BASE_URL)
         elif self.provider != "mock":
             raise ValueError(f"Unknown provider: {self.provider}")
 
@@ -61,7 +71,7 @@ class LLM:
             text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
             return LLMResult(text, resp.usage.input_tokens, resp.usage.output_tokens, time.time() - start)
 
-        if self.provider == "openai":
+        if self.provider in ("openai", "gemini"):
             resp = self._client.chat.completions.create(
                 model=self.model,
                 max_tokens=self.max_tokens,
@@ -110,6 +120,6 @@ def from_config(cfg: dict) -> LLM:
         model=c.get("model", "mock"),
         temperature=None if c.get("temperature") is None else float(c["temperature"]),
         max_tokens=int(c.get("max_tokens", 2000)),
-        base_url=c.get("base_url") or os.environ.get("OPENAI_BASE_URL"),
+        base_url=c.get("base_url") or (os.environ.get("OPENAI_BASE_URL") if c.get("provider") == "openai" else None),
         params=dict(c.get("params") or {}),
     )

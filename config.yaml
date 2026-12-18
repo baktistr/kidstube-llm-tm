@@ -1,6 +1,6 @@
 llm:
-  provider: mock            # mock | anthropic | openai   (openai also covers Ollama / vLLM / LM Studio)
-  model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, llama3.1:8b
+  provider: mock            # mock | anthropic | openai | gemini   (openai also covers Ollama / vLLM / LM Studio)
+  model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, gemini-2.5-flash, llama3.1:8b
   temperature: 0.2
   max_tokens: 2000
   base_url: null            # e.g. http://localhost:11434/v1 for Ollama
@@ -8,6 +8,7 @@ llm:
   # provider accepts, or the call fails. Examples:
   #   anthropic: top_p, top_k, stop_sequences
   #   openai:    top_p, seed, stop, presence_penalty, frequency_penalty
+  #   gemini:    top_p, seed, stop, reasoning_effort (low | medium | high)
   # Some models reject temperature (e.g. reasoning models); set temperature: null for those.
   params: {}
 

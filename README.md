@@ -35,6 +35,7 @@ Edit `config.yaml`:
 | `mock` | nothing; returns fake answers. Use it to test your setup first. |
 | `anthropic` | `export ANTHROPIC_API_KEY=...` and a Claude model name |
 | `openai` | `export OPENAI_API_KEY=...` and a model name |
+| `gemini` | `export GEMINI_API_KEY=...` (free key from aistudio.google.com) and a Gemini model name, e.g. `gemini-2.5-flash`. Uses the `openai` package |
 | `openai` + `base_url` | a local model via Ollama/LM Studio, e.g. `base_url: http://localhost:11434/v1`, `OPENAI_API_KEY=ollama` |
 
 ### LLM settings
@@ -47,6 +48,9 @@ Edit `config.yaml`:
 | `llm.params` | any other provider parameter, passed through unchanged, e.g. `{top_p: 0.9}` or `{seed: 42}` (OpenAI-compatible) |
 | `retrieval.enabled`, `top_k_system`, `top_k_trees` | whether, and how much, context is retrieved per call |
 | `run.out_dir` | where results go; one folder per experiment |
+
+Gemini 2.5 models think before answering, and that thinking counts against `llm.max_tokens`. If
+answers come back empty or cut off, raise `max_tokens` (e.g. 8000) or set `params: {reasoning_effort: low}`.
 
 Every run writes `config_used.yaml` and `run_stats.json` into its output folder, so you can always tell which settings produced which results.
 
