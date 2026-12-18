@@ -1,6 +1,6 @@
 llm:
   provider: mock            # mock | anthropic | openai | gemini   (openai also covers Ollama / vLLM / LM Studio)
-  model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, gemini-2.5-flash, llama3.1:8b
+  model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, gemini-3.5-flash-lite, llama3.1:8b
   temperature: 0.2
   max_tokens: 2000
   base_url: null            # e.g. http://localhost:11434/v1 for Ollama

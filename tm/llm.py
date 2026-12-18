@@ -48,7 +48,9 @@ class LLM:
             key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
             if not key:
                 raise ValueError("Set GEMINI_API_KEY to use the gemini provider")
-            self._client = OpenAI(api_key=key, base_url=self.base_url or GEMINI_BASE_URL)
+            # Gemini often answers 503 / times out under load; retry with backoff instead of failing the run
+            self._client = OpenAI(api_key=key, base_url=self.base_url or GEMINI_BASE_URL,
+                                  timeout=120, max_retries=6)
         elif self.provider != "mock":
             raise ValueError(f"Unknown provider: {self.provider}")
 
