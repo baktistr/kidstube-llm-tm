@@ -1,7 +1,0 @@
-# Stage D: retrieval depth. Twice as many documentation and threat-tree chunks per call.
-extends: config.yaml
-retrieval:
-  top_k_system: 10
-  top_k_trees: 8
-run:
-  out_dir: outputs/more_context

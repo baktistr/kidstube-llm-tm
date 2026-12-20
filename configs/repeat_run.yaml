@@ -1,5 +1,0 @@
-# Stage D: stability. Identical settings to the baseline, written to a second folder.
-# (For OpenAI-compatible providers you can also fix llm.params.seed to see if it helps.)
-extends: config.yaml
-run:
-  out_dir: outputs/repeat_run

@@ -1,9 +1,0 @@
-# Stage D: model size. A small local model through Ollama (ollama pull llama3.1:8b first).
-# Set OPENAI_API_KEY=ollama before running.
-extends: config.yaml
-llm:
-  provider: openai
-  model: llama3.1:8b
-  base_url: http://localhost:11434/v1
-run:
-  out_dir: outputs/local_small

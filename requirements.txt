@@ -1,5 +1,7 @@
 pyyaml>=6.0
 pypdf>=4.0
+pandas>=2.0
+jupyter            # the Stage A, B and C notebooks
 # install the one you use:
+openai>=1.40        # cmu (CMU AI Gateway), openai, gemini, Ollama
 anthropic>=0.40
-openai>=1.40        # also used for gemini

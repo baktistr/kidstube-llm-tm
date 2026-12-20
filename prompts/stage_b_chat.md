@@ -1,6 +1,6 @@
 # Stage B (chat version): structured prompting without code
 
-Use this only if you cannot run the Python pipeline. It reproduces the pipeline's key idea:
+Use this only if you cannot run the Stage B notebook (e.g. you only have a chat UI such as DARE). It reproduces the pipeline's key idea:
 small, focused questions grounded in context, instead of one big question.
 
 Start a NEW chat. Send Message 1 once, then Message 2 once per interaction in your DFD

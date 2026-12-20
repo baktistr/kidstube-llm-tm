@@ -61,8 +61,10 @@ def fmt_chunks(chunks) -> str:
     return "\n\n".join(f"[{c.ref}]\n{c.text}" for c in chunks)
 
 
-def run(config_path: str = "config.yaml", dry_run: bool = False, only: str | None = None) -> Path:
-    cfg = load_config(config_path)
+def run(config_path: str = "config.yaml", dry_run: bool = False, only: str | None = None,
+        overrides: dict | None = None) -> Path:
+    """`overrides` is merged over the config, e.g. {"run": {"out_dir": "outputs/trial"}} from a notebook."""
+    cfg = _merge(load_config(config_path), overrides or {})
     dfd = load_yaml(ROOT / cfg["inputs"]["dfd"])
     mapping = load_yaml(ROOT / cfg["inputs"]["mapping"])
     r = cfg["retrieval"]

@@ -5,6 +5,7 @@
   compare --manual M --llm L    build outputs/adjudication.csv
   score ADJUDICATION_CSV        compute precision / recall / hallucination rate after labelling
   redact FILE                   print a file with secrets redacted (use before pasting into a chat LLM)
+  models [--config C]           list the model ids your provider/key can use (one free API request)
 """
 import argparse
 import sys
@@ -52,6 +53,8 @@ def main(argv=None):
     sc.add_argument("path")
     r = sub.add_parser("redact")
     r.add_argument("path")
+    mo = sub.add_parser("models")
+    mo.add_argument("--config", default="config.yaml")
     a = p.parse_args(argv)
 
     if a.cmd == "check":
@@ -62,6 +65,9 @@ def main(argv=None):
         cmp.compare(a.manual, a.llm, a.out, a.depth)
     elif a.cmd == "score":
         cmp.score(a.path)
+    elif a.cmd == "models":
+        from .llm import from_config
+        print("\n".join(from_config(pipeline.load_config(a.config)).list_models()))
     elif a.cmd == "redact":
         text, n = redact(read_any(Path(a.path)))
         print(text)

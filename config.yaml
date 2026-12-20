@@ -1,14 +1,16 @@
 llm:
-  provider: mock            # mock | anthropic | openai | gemini   (openai also covers Ollama / vLLM / LM Studio)
+  provider: mock            # mock | cmu | anthropic | openai | gemini   (openai also covers Ollama / vLLM / LM Studio)
   model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, gemini-3.5-flash-lite, llama3.1:8b
+                            # cmu: any id from `python -m tm models` (what your gateway key allows)
   temperature: 0.2
   max_tokens: 2000
-  base_url: null            # e.g. http://localhost:11434/v1 for Ollama
+  base_url: null            # e.g. http://localhost:11434/v1 for Ollama; cmu and gemini fill this in
   # Extra provider parameters, passed through to the API unchanged. Names must be ones your
   # provider accepts, or the call fails. Examples:
   #   anthropic: top_p, top_k, stop_sequences
   #   openai:    top_p, seed, stop, presence_penalty, frequency_penalty
   #   gemini:    top_p, seed, stop, reasoning_effort (low | medium | high)
+  #   cmu:       whatever the upstream model accepts (the gateway passes OpenAI parameters through)
   # Some models reject temperature (e.g. reasoning models); set temperature: null for those.
   params: {}
 
@@ -26,7 +28,7 @@ inputs:
   mapping: linddun_mapping.yaml
 
 retrieval:
-  enabled: true             # set false for the "no RAG" ablation (Stage B variant)
+  enabled: true             # leave on for Stage B
   chunk_size: 1200
   chunk_overlap: 200
   top_k_system: 5           # chunks of KidsTube docs per call
