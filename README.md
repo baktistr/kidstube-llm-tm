@@ -1,14 +1,14 @@
 # kidstube-llm-tm
 
 A deliberately small LLM-assisted LINDDUN threat modelling pipeline for KidsTube, continuing the threat modelling work from HW2.
-About 650 lines of Python you can read in one sitting, driven from three Jupyter notebooks. It is a teaching tool,
+About 850 lines of Python you can read in one sitting, driven from three Jupyter notebooks. It is a teaching tool,
 not a product: the point is to see *where* an LLM helps and *where* it fails compared to the threat model you built by hand.
 
 ```
 Stage A  one naive prompt, one request                notebooks/stage_a_naive.ipynb
-Stage B  structured pipeline, one call per             notebooks/stage_b_structured.ipynb
-         (interaction x position x LINDDUN category)
-         with retrieval over KidsTube docs + threat trees
+Stage B  structured prompting, one DFD interaction     notebooks/stage_b_structured.ipynb
+         at a time, with retrieval over KidsTube docs
+         + threat trees
 Stage C  evaluate A and B with metrics you choose      notebooks/stage_c_evaluation.ipynb
 ```
 
@@ -25,7 +25,7 @@ jupyter notebook          # or open the notebooks in VS Code
 3. Write your HW2 DFD as `inputs/my_dfd.yaml` (format: `examples/example_dfd.yaml`).
 4. Export your HW2 threat table as `inputs/my_threats.csv` (format: `examples/example_manual_threats.csv`).
 5. Edit `linddun_mapping.yaml` to match the mapping table you used.
-6. `python -m tm check` validates your DFD and tells you how many LLM calls Stage B will make. It costs nothing.
+6. `python -m tm check` validates your DFD and tells you how many messages (DARE) or calls (API) Stage B will need. It costs nothing.
 7. Run all three notebooks once with `provider: mock` before spending anything.
 
 ## Choosing an LLM
@@ -35,39 +35,38 @@ Edit `config.yaml`:
 | provider | what you need |
 |---|---|
 | `mock` | nothing; returns fake answers. Use it to test your setup first. |
-| `cmu` | `export CMU_AI_GATEWAY_KEY=...`, a virtual key from the CMU AI Gateway, and a model id from `python -m tm models` |
+| `dare` | **the default for this course.** A DARE login (`dare.cmu.edu`) and the model name as DARE shows it. No key: you paste messages into DARE and the notebooks read the answers back |
 | `anthropic` | `export ANTHROPIC_API_KEY=...` and a Claude model name |
 | `openai` | `export OPENAI_API_KEY=...` and a model name |
 | `gemini` | `export GEMINI_API_KEY=...` (free key from aistudio.google.com) and a Gemini model name, e.g. `gemini-3.5-flash-lite`. Uses the `openai` package |
 | `openai` + `base_url` | a local model via Ollama/LM Studio, e.g. `base_url: http://localhost:11434/v1`, `OPENAI_API_KEY=ollama` |
 
-### CMU options: AI Gateway and DARE
+### Using DARE
 
-**CMU AI Gateway** (`provider: cmu`) is CMU Computing Services' LiteLLM proxy at
-`https://ai-gateway.andrew.cmu.edu`. It is OpenAI-compatible, and CMU's contract terms mean your data is not used
-to train models. Keys belong to a *team* that a faculty or staff member requests and that pays per token. Once
-you are on the course's team, log in at `https://ai-gateway.andrew.cmu.edu/ui` (Andrew ID + Duo), go to
-**Virtual Keys -> Create New Key**, and copy the key; it is shown only once. Then:
+**DARE** (`dare.cmu.edu`, Dietrich College) is CMU's multi-model chat platform. It has no API, so the notebooks
+prepare what you send and process what you paste back. Set `provider: dare` and `model: <name in DARE>` in
+`config.yaml`, and use these settings in every conversation:
 
-```bash
-export CMU_AI_GATEWAY_KEY=sk-...       # never put it in config.yaml or a notebook cell you submit
-python -m tm models                    # model ids your key may use -> put one in llm.model
-```
+* a **single model**, the same for Stages A and B, at the temperature in `config.yaml`;
+* memory, web search, and all tools and MCP servers off;
+* a **new** conversation for every message.
 
-**DARE** (`dare.cmu.edu`, Dietrich College) is a multi-model **chat web app**, not a model API: its REST API
-uses login sessions and is meant for its own frontend, so the pipeline cannot call it. Use it for:
+| | Stage A | Stage B |
+|---|---|---|
+| System prompt | none | `chat/system_prompt.txt`, saved once in DARE's prompt library |
+| You send | the Stage A prompt, with `outputs/stageA/kidstube_redacted.txt` attached as a **full file**, not embeddings | one message per interaction from `chat/messages/` |
+| Answer goes to | `PASTED_RESPONSE` in the notebook | the same file name in `chat/answers/` |
 
-* **Stage A, chat path:** new conversation, memory off, attach `outputs/stageA/kidstube_redacted.txt`, send the
-  prompt, and paste the answer into the Stage A notebook.
-* **Stage B, chat version** (`prompts/stage_b_chat.md`) if you cannot run the notebook.
+Student wallets are small (typically about $5), so check the cost of one Stage B message before you send the rest.
 
-DARE can bill chats to a CMU AI Gateway key (a "LiteLLM wallet"), so the same key covers both.
+DARE also has a visual **workflow builder** that can run prompts in batches and might replace the pasting in Stage B.
+It is untested for this homework; the Stage B notebook lists the rules for using it.
 
 ### LLM settings
 
 | Setting in `config.yaml` | What it does |
 |---|---|
-| `llm.model` | which model to call |
+| `llm.model` | which model to call, or the one you picked in DARE |
 | `llm.temperature` | sampling randomness (default 0.2). Set to `null` for models that reject it |
 | `llm.max_tokens` | cap on each answer's length (Stage A raises it to 16000 for its single call) |
 | `llm.params` | any other provider parameter, passed through unchanged, e.g. `{top_p: 0.9}` or `{seed: 42}` (OpenAI-compatible) |
@@ -80,21 +79,23 @@ answers come back empty or cut off, raise `max_tokens` (e.g. 8000) or set `param
 Every Stage B run writes `config_used.yaml` and `run_stats.json` into its output folder, so you can always tell
 which settings produced which results.
 
-A 10-interaction DFD with the default mapping is 210 calls (roughly 400k input tokens). Use a small/cheap
-model, or trim the mapping. `run.max_calls` stops you from accidentally running more than you meant to.
+On the API route, a 10-interaction DFD with the default mapping is 210 calls (roughly 650k input tokens). Use a
+small/cheap model, or trim the mapping. `run.max_calls` stops you from accidentally running more than you meant to.
 
 ## The notebooks
 
 | Notebook | Writes |
 |---|---|
 | `stage_a_naive.ipynb` | `outputs/stageA/`: `kidstube_redacted.txt`, `transcript.md`, `run_info.json`, `stageA_threats_raw.csv`, `stageA_threats.csv` (mapped to your DFD) |
-| `stage_b_structured.ipynb` | `outputs/stageB_trial/` (one interaction), then `outputs/baseline/`: `llm_threats_structured.csv`, `structured_log.jsonl`, `config_used.yaml`, `run_stats.json` |
+| `stage_b_structured.ipynb` | `outputs/stageB_trial/` (one interaction), then `outputs/baseline/`: `llm_threats_structured.csv`, `structured_log.jsonl`, `config_used.yaml`, `run_stats.json`, and with DARE `chat/` (messages and answers) |
 | `stage_c_evaluation.ipynb` | `outputs/stageC/`: your evidence sheets and `metrics.csv` |
 
 The command line still works for everything the notebooks do:
 
 ```bash
-python -m tm structured [--only 1]            # Stage B
+python -m tm chat-export [--only 1]           # Stage B with DARE: write the messages
+python -m tm chat-import                      # Stage B with DARE: check the answers, write the CSV
+python -m tm structured [--only 1]            # Stage B over an API
 python -m tm compare --manual inputs/my_threats.csv --llm outputs/baseline/llm_threats_structured.csv --out outputs/stageC/adjudication_stageB.csv
 python -m tm score outputs/stageC/adjudication_stageB.csv
 python -m tm redact <file>                    # what would be sent
@@ -122,18 +123,21 @@ label scheme, which you may use, extend with your own columns, or replace:
 
 `tm/ingest.py` loads PDFs/text, **redacts secrets** (test passwords, six-digit codes, VM hostnames and
 usernames, bcrypt hashes, connection strings), and chunks them. `tm/retrieve.py` is a 40-line BM25.
-`tm/pipeline.py` loops over interactions x positions x categories, retrieves the top doc and threat-tree
-chunks for each, fills `prompts/structured_user.md`, and parses the JSON answer. Every prompt's retrieved
+`tm/pipeline.py` (API route) loops over interactions x positions x categories, retrieves the top doc and threat-tree
+chunks for each, fills `prompts/structured_user.md`, and parses the JSON answer. `tm/chat.py` (DARE route) uses the
+same retrieval but writes one message per interaction from `prompts/stage_b_dare_message.md`, then checks and
+imports the answers you saved. Every prompt's retrieved
 chunks and raw answer are logged in `structured_log.jsonl`, which is the first place to look when
 a threat looks wrong. `tm/llm.py` is the provider layer.
 
 ## Data handling
 
 You are sending a system description to a third-party service. Stage A sends the whole redacted document;
-Stage B sends retrieved chunks of it hundreds of times. Only send redacted material
+Stage B sends retrieved chunks of it over and over. Only send redacted material
 (`python -m tm redact <file>` shows exactly what will be sent). Never add the VM credentials, `.env` files,
-or database exports. Check your provider's data-retention settings; the CMU AI Gateway and a local model are the
-safest choices.
+or database exports, and keep API keys out of `inputs/` (files named like `apikey.txt` are skipped). DARE passes your
+messages on to the company behind the model you pick, so check what applies to that model. With a local model
+nothing leaves your machine.
 
 ## For instructors
 

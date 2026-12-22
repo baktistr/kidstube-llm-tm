@@ -6,10 +6,8 @@ Supported providers (set in config.yaml -> llm.provider):
                 needs OPENAI_API_KEY (any string for local servers) and optional base_url
   - gemini    : Google Gemini models, needs GEMINI_API_KEY (from aistudio.google.com).
                 Uses Google's OpenAI-compatible endpoint, so it needs the openai package
-  - cmu       : CMU AI Gateway (LiteLLM proxy at ai-gateway.andrew.cmu.edu), needs CMU_AI_GATEWAY_KEY,
-                a virtual key from the gateway dashboard. OpenAI-compatible, so it needs the openai package.
-                This is also the key DARE (dare.cmu.edu) uses as a "LiteLLM wallet"; DARE itself is a
-                chat app, not a model API. List the models your key allows with `python -m tm models`
+  - dare      : DARE (dare.cmu.edu), CMU's multi-model chat app. It has no API, so nothing is called from
+                here: tm/chat.py writes messages to paste and reads the answers back
   - mock      : offline canned answers, for testing the pipeline without spending credits
 """
 from __future__ import annotations
@@ -20,8 +18,7 @@ import time
 from dataclasses import dataclass, field
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-CMU_GATEWAY_BASE_URL = "https://ai-gateway.andrew.cmu.edu/v1"
-OPENAI_COMPATIBLE = ("openai", "gemini", "cmu")
+OPENAI_COMPATIBLE = ("openai", "gemini")
 
 
 @dataclass
@@ -57,14 +54,8 @@ class LLM:
             # Gemini often answers 503 / times out under load; retry with backoff instead of failing the run
             self._client = OpenAI(api_key=key, base_url=self.base_url or GEMINI_BASE_URL,
                                   timeout=120, max_retries=6)
-        elif self.provider == "cmu":
-            from openai import OpenAI  # pip install openai
-            key = os.environ.get("CMU_AI_GATEWAY_KEY")
-            if not key:
-                raise ValueError("Set CMU_AI_GATEWAY_KEY to use the cmu provider "
-                                 "(create a virtual key at https://ai-gateway.andrew.cmu.edu/ui)")
-            self._client = OpenAI(api_key=key, base_url=self.base_url or CMU_GATEWAY_BASE_URL,
-                                  timeout=180, max_retries=4)
+        elif self.provider == "dare":
+            raise ValueError("DARE has no API. Use the chat route: python -m tm chat-export")
         elif self.provider != "mock":
             raise ValueError(f"Unknown provider: {self.provider}")
 

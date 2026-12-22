@@ -142,12 +142,12 @@ h += [Paragraph("HW: LLM-Assisted Threat Modeling of KidsTube", S["title"]),
 h += [H1("Overview"),
       P("In this homework you repeat the KidsTube threat model with an LLM, then judge its output against the "
         "model you built by hand in HW2. Expect 4\u20136 hours. You work in three Jupyter notebooks, one per "
-        "stage, and finish with a reflection:"),
+        "stage, use DARE (`dare.cmu.edu`) as the LLM, and finish with a reflection:"),
       bullets(["**Stage A, naive prompting.** One prompt, one request, the redacted documentation attached. "
                "Notebook: `notebooks/stage_a_naive.ipynb`.",
-               "**Stage B, structured pipeline.** One call per DFD interaction, position (source, data flow, "
-               "destination) and LINDDUN category, with retrieval over the KidsTube documentation and the LINDDUN "
-               "threat trees. Notebook: `notebooks/stage_b_structured.ipynb`.",
+               "**Stage B, structured prompting.** One DFD interaction at a time, with retrieved excerpts of the "
+               "KidsTube documentation and the LINDDUN threat trees. "
+               "Notebook: `notebooks/stage_b_structured.ipynb`.",
                "**Stage C, evaluation.** Decide how to measure the quality of an LLM threat model, defend your "
                "metrics, and apply them to Stage A and Stage B. Notebook: `notebooks/stage_c_evaluation.ipynb`.",
                "**Reflection.** What Stages A to C taught you about using an LLM for privacy threat modeling."],
@@ -168,49 +168,49 @@ h += [H1("Before you start"),
                "as your diagram.",
                "Export your HW2 threat table as `inputs/my_threats.csv`.",
                "Edit `linddun_mapping.yaml` to match the mapping table you used in HW2.",
-               "Run `python -m tm check`. It validates your DFD and prints how many LLM calls Stage B will make, "
+               "Run `python -m tm check`. It validates your DFD and prints how many messages Stage B needs, "
                "at no cost.",
+               "Log in to DARE at `dare.cmu.edu` and check your wallet balance.",
                "Run all three notebooks once with `provider: mock` in `config.yaml`. It costs nothing and "
                "tests your whole setup."], kind="check")]
 
-h += [H2("Which LLM"),
-      table([["Option", "How", "Use it for"],
-             ["**CMU AI Gateway** (recommended)",
-              "`provider: cmu`. CMU's OpenAI-compatible LiteLLM proxy at `ai-gateway.andrew.cmu.edu`. Once you "
-              "are on the course team, log in at `ai-gateway.andrew.cmu.edu/ui` (Andrew ID + Duo), create a "
-              "Virtual Key, `export CMU_AI_GATEWAY_KEY=...`, and pick a model from `python -m tm models`. Under "
-              "CMU's contract terms your data is not used for training.",
-              "All stages"],
-             ["**DARE** (`dare.cmu.edu`)",
-              "A multi-model chat web app, not a model API. The notebooks cannot call it. Start a new "
-              "conversation and turn memory off.",
-              "Stage A chat path (paste the answer into the notebook); the chat version of Stage B"],
-             ["Claude, OpenAI or Gemini API key",
-              "`provider: anthropic`, `openai` or `gemini`, with the matching key in your environment.",
-              "All stages"],
-             ["Local model (Ollama)",
-              "`provider: openai` with `base_url: http://localhost:11434/v1`. Nothing leaves your machine.",
-              "All stages"]],
-            [1.45, 3.45, 1.6]),
+h += [H2("Which LLM: DARE"),
+      P("Use **DARE** (`dare.cmu.edu`), the Dietrich College platform that gives you many models in one chat app. "
+        "DARE has no API, so the notebooks prepare what you send and process what you paste back. In `config.yaml`, "
+        "set `provider: dare` and `model:` to the model name as DARE shows it. Use these settings in every "
+        "conversation:"),
+      table([["DARE setting", "Stage A", "Stage B"],
+             ["Model", "One single model. No panel or council", "**The same model as in Stage A**"],
+             ["System prompt", "None", "The Stage B system prompt, saved once in your prompt library"],
+             ["Files", "The redacted documentation, attached as a **full file**, not embeddings",
+              "None. The excerpts are already in each message"],
+             ["Memory, web search, tools, MCP servers", "Off", "Off"],
+             ["Temperature", "0.2, if the model allows it", "The same as in Stage A"],
+             ["Output limit", "16,000 tokens, or the model's maximum", "8,000 tokens or more"],
+             ["Conversations", "One new conversation, one message", "A new conversation for every interaction"]],
+            [1.6, 2.45, 2.45]),
       Spacer(1, 5),
-      P("Record the provider, model and date you used; results are not comparable without them. Never put an API "
-        "key in `config.yaml` or in a notebook cell you submit.")]
+      P("**Watch your wallet.** Student budgets on DARE are small, typically about $5. Check what one Stage B message "
+        "costs before you send the rest, and pick a cheaper model if you need to. A weaker model does not cost you "
+        "points. Note the tokens and cost DARE reports for each stage; you need them in Stage C."),
+      P("**Alternative.** If you have your own Anthropic, OpenAI or Gemini API key, or run a local model with Ollama, the "
+        "notebooks can make the calls for you; see the README. Use one route and one model for both stages, and "
+        "say which. Never put an API key in `config.yaml`, in `inputs/` or in a notebook cell you submit.")]
 
 h += [H2("LLM settings"),
-      P("All settings live in `config.yaml`. Leave them at their defaults for Stage B; only the provider and model "
-        "are yours to choose."),
+      P("All settings live in `config.yaml`. Leave them at their defaults; only the provider and model "
+        "are yours to choose. DARE does not read this file, so set the model, temperature and output limit there too."),
       table([["Setting", "Default", "What it controls"],
              ["`llm.provider`, `llm.model`", "mock", "Which LLM is called"],
              ["`llm.temperature`", "0.2", "Sampling randomness; `null` for models that reject it"],
-             ["`llm.max_tokens`", "2000", "Maximum length of each answer (the Stage A notebook uses 16000 for "
-                                          "its single call)"],
-             ["`llm.params`", "none", "Any other provider parameter, passed through as-is, e.g. `top_p` or `seed`"],
+             ["`llm.max_tokens`", "2000", "API route only: maximum length of each answer (16000 for Stage A)"],
+             ["`llm.params`", "none", "API route only: any other provider parameter, e.g. `top_p` or `seed`"],
              ["`retrieval.enabled`, `top_k_system`, `top_k_trees`", "on, 5, 4",
-              "Whether and how much documentation and threat-tree text each call sees"],
+              "Whether and how much documentation and threat-tree text each question includes"],
              ["`run.out_dir`", "outputs/baseline", "Where Stage B results go"]],
             [2.2, 1.1, 3.2]),
       Spacer(1, 5),
-      P("Every Stage B run saves `config_used.yaml` and `run_stats.json` next to its results, so each result can "
+      P("Every Stage B run (or import from DARE) saves `config_used.yaml` and `run_stats.json` next to its results, so each result can "
         "be traced to its settings.")]
 
 h += [H2("Data handling"),
@@ -219,18 +219,18 @@ h += [H2("Data handling"),
       bullets(["Only send redacted material. The Stage A notebook redacts the documentation and shows you what "
                "it will send; `python -m tm redact <file>` does the same from the command line.",
                "Never upload VM credentials, `.env` files or database exports.",
-               "Check your provider's data retention and training settings, and say in your report which you used."])]
+               "DARE passes your messages on to the company behind the model you pick. Find out what applies to that "
+               "model (retention, training) and say so in your report."])]
 
 h += [H1("Stage A: naive prompting"),
       P("Stage A shows what a typical practitioner gets from one well-meant prompt. Do not coach the model; the "
         "point is to see its unaided behaviour. Work in `notebooks/stage_a_naive.ipynb`."),
       bullets(["Run the redaction cell and read its preview and redaction count before anything is sent.",
-               "Send the Stage A prompt exactly as written. The notebook reads it from `prompts/stage_a_naive.md` "
-               "and sends it with the redacted documentation as **one request with no system prompt**. Do not "
-               "edit the prompt and do not send follow-up turns. If you use a chat UI such as DARE instead, start "
-               "a new conversation with memory and custom instructions off, attach "
-               "`outputs/stageA/kidstube_redacted.txt`, and paste the whole answer into the notebook's "
-               "`PASTED_RESPONSE` cell. Keep a PDF or screenshot of the chat as well.",
+               "Send the Stage A prompt exactly as written (`prompts/stage_a_naive.md`; the notebook prints it) in **one "
+               "new DARE conversation**, with `outputs/stageA/kidstube_redacted.txt` attached as a full file and no "
+               "system prompt. Do not edit the prompt and do not send follow-up turns, not even \u201ccontinue\u201d.",
+               "Paste the whole answer into the notebook's `PASTED_RESPONSE` cell, as markdown so the table survives. "
+               "Enter the tokens and cost DARE shows. Keep a PDF or screenshot of the chat as well.",
                "The notebook saves the transcript to `outputs/stageA/transcript.md` for your appendix.",
                "It extracts the model's threat table into `stageA_threats_raw.csv`. Fix by hand anything the "
                "parser could not read, and say so.",
@@ -240,24 +240,41 @@ h += [H1("Stage A: naive prompting"),
       P("Also answer in 2\u20133 sentences, in the notebook: how did the model's DFD differ from yours? Which "
         "elements or flows did it add, merge or miss?")]
 
-h += [H1("Stage B: structured pipeline"),
-      P("Stage B follows the LINDDUN Pro procedure the way you did by hand: one interaction, one position, one "
-        "threat category at a time. For each call the pipeline retrieves the most relevant chunks of the KidsTube "
-        "documentation and of the threat trees, and asks for JSON with node IDs and cited evidence. Work in "
+h += [H1("Stage B: structured prompting"),
+      P("Stage B follows the LINDDUN Pro procedure instead of asking one big question. The notebook writes **one message "
+        "per DFD interaction**. Each message holds the interaction from your DFD, the LINDDUN categories and positions "
+        "(source, data flow, destination) to consider, and the most relevant excerpts of the KidsTube documentation "
+        "and the threat trees. The model answers in JSON with node IDs and cited evidence. Work in "
         "`notebooks/stage_b_structured.ipynb`."),
-      bullets(["Run the provider check and the DFD check. Note the number of planned calls.",
-               "Run one interaction into `outputs/stageB_trial/`. Read its log in the notebook: what was "
-               "retrieved, and what the model answered.",
-               "If the retrieved chunks look wrong, fix your DFD's `data` and `notes` fields; they drive "
-               "retrieval. Rerun the trial if you change them.",
-               "Run the full DFD with the default settings into `outputs/baseline/`. This is the Stage B output "
-               "you evaluate in Stage C.",
-               "Report the settings from `config_used.yaml` (model, temperature, max tokens, any params, retrieval "
-               "depth) and the calls, total tokens, time and approximate cost from `run_stats.json`. The notebook "
-               "builds this table for you once you enter your model's prices."], kind="number"),
-      P("If you cannot run the notebook, use the chat version of Stage B in the appendix instead: one message per "
-        "interaction, with the threat trees attached. Say which version you used. You may edit the prompts in "
-        "`prompts/`, but keep the original run's output and describe every change.")]
+      bullets(["Run the DFD check. Note the number of messages: one per interaction.",
+               "**Trial.** Export one interaction to `outputs/stageB_trial/`. Save `chat/system_prompt.txt` in DARE's "
+               "prompt library, start a new conversation with it, and paste the message from `chat/messages/`. Save the "
+               "whole answer under the same file name in `chat/answers/`, then run the import cell.",
+               "Read the trial's log in the notebook: what was retrieved, and what the model answered. If the excerpts "
+               "look wrong, fix your DFD's `data` and `notes` fields; they drive retrieval. Rerun the trial if you "
+               "change them. Check the cost of the trial message.",
+               "**Full run.** Export all interactions to `outputs/baseline/` and do the same for each, every one in its "
+               "own new conversation. This is the Stage B output you evaluate in Stage C.",
+               "**Import.** The notebook reports answers that are missing, cut off or in the wrong file. Ask those "
+               "again in a new conversation; do not repair threats by hand.",
+               "Report the settings from `config_used.yaml` and the messages, tokens and cost. The notebook builds "
+               "this table once you enter the numbers from DARE's usage page."], kind="number"),
+      P("**Granularity.** One message covers all categories and positions of an interaction. The API route asks about "
+        "each category and position separately, as you did by hand, which is finer but takes hundreds of calls. Say "
+        "which route you used. You may edit the prompts in `prompts/`, but keep the original run's output and describe "
+        "every change."),
+      H2("Optional: DARE's workflow builder"),
+      P("DARE also has a visual workflow builder that chains prompts, models and files, and can run them manually or in "
+        "batches. It may let you run the Stage B messages without pasting each one. **We have not tested it for this "
+        "homework, and you do not need it**: pasting earns the same credit. If you want to try it:"),
+      bullets(["Build **one** step: the Stage B system prompt, the same model and temperature, no tools, no memory.",
+               "Give it one message file from `chat/messages/` per run or batch item, so interactions stay independent.",
+               "Do not add a second model, a judge, a panel or council, or a step that edits the answers. That would be "
+               "a different method, and Stage C could no longer compare A and B fairly.",
+               "Try it on the trial interaction first. Compare the answer with the pasted one, and check the cost before "
+               "you run the full batch.",
+               "Save each raw answer in `chat/answers/` under the message's file name and import it as usual. In your "
+               "report, say that you used a workflow and include a screenshot of it."])]
 
 h += [H1("Stage C: evaluate the LLM output"),
       P("Stage C turns \u201cthe LLM did well\u201d into a claim you can defend, and **you decide how to measure it**. "
@@ -273,7 +290,7 @@ h += [H1("Stage C: evaluate the LLM output"),
                "**Evidence.** A per-row judgement file for each stage (CSV) that a TA can spot-check: for any row, "
                "it must be clear what you decided and why.",
                "**Results table.** Your metrics for Stage A and Stage B side by side, plus your own HW2 model where "
-               "a metric applies to it, and the cost of each stage (calls, tokens, approximate cost).",
+               "a metric applies to it, and the cost of each stage (messages or calls, tokens, approximate cost).",
                "**Three annotated examples.** Quote the row and give your judgement. Choose examples that show what "
                "your metrics capture or miss, e.g. the best real threat the LLM found that you missed, its most "
                "convincing hallucination, a threat of yours it missed and why.",
@@ -307,8 +324,8 @@ h += [H1("Reflection"),
       P("Write 400\u2013600 words, separate from your HW2 reflection, about what Stages A to C taught you. Your "
         "reflection must draw on **each** of Stage A, Stage B and Stage C, and address at least four of these "
         "with KidsTube-specific evidence:"),
-      bullets(["**A vs. B.** Which real threats appeared only with the structured pipeline, and which only with the "
-               "naive prompt? Stage B cost far more calls and tokens than Stage A. Was it worth it?",
+      bullets(["**A vs. B.** Which real threats appeared only with structured prompting, and which only with the "
+               "naive prompt? Stage B cost more messages, tokens and effort than Stage A. Was it worth it?",
                "**The model's view of the system.** What does Stage A's DFD reveal about what the model understood "
                "of KidsTube? Did Stage B, given your DFD, avoid those mistakes?",
                "**Categories.** Which LINDDUN categories did the LLM handle well, and which poorly, in each stage? "
@@ -319,8 +336,8 @@ h += [H1("Reflection"),
                "source code would catch? Did it keep \u201cdescribed\u201d and \u201cimplemented\u201d apart? Did you?",
                "**Your own model.** Did seeing the LLM's threats change your view of your HW2 threat model? Which of "
                "your threats was weakest?",
-               "**Data handling.** Stage A sent the whole redacted document; Stage B sent chunks of it hundreds of "
-               "times. What did you send to the provider, and what would a privacy review of your own pipeline say?",
+               "**Data handling.** Stage A sent the whole redacted document; Stage B sent chunks of it again with every "
+               "message. What did you send, who received it, and what would a privacy review of your own pipeline say?",
                "**Practice.** How would you use an LLM in a real privacy review at a company, and where would you "
                "forbid it?"])]
 
@@ -328,16 +345,16 @@ h += [H1("Deliverables"),
       P("Submit one PDF with your answers to Canvas, and upload a zip of your notebooks and output folders "
         "alongside it."),
       table([["Item", "Where"],
-             ["Provider, model, date and data settings used (API or chat UI, retention/training settings)", "PDF"],
+             ["Provider, model, date and data settings used (DARE or API; what applies to that model's data)", "PDF"],
              ["Stage A transcript and how its DFD differed from yours", "PDF appendix"],
-             ["Stage B settings and run stats (calls, tokens, time, cost); prompt edits, if any", "PDF"],
+             ["Stage B settings and run stats (messages, tokens, cost); prompt edits and workflow screenshot, if any", "PDF"],
              ["Stage C: metric definitions and justification, results table, three annotated examples, "
               "limitations", "PDF"],
              ["Updated HW2 risk table with LLM-found threats", "PDF"],
              ["Reflection, 400\u2013600 words, covering Stages A, B and C", "PDF"],
              ["The three notebooks, **executed with their outputs**, and the `outputs/` folders: "
               "`stageA/`, `stageB_trial/`, `baseline/` (with `config_used.yaml`, `run_stats.json`, "
-              "`structured_log.jsonl`) and `stageC/` (your judgement CSVs and `metrics.csv`); `my_dfd.yaml`",
+              "`structured_log.jsonl` and, with DARE, `chat/`) and `stageC/` (your judgement CSVs and `metrics.csv`); `my_dfd.yaml`",
               "zip"]],
             [5.1, 1.4]),
       Spacer(1, 6),
@@ -346,17 +363,18 @@ h += [H1("Deliverables"),
         "notebooks before you zip them.")]
 
 h += [H1("Appendix: starter prompts"),
-      P("The same prompts are in the repo's `prompts/` folder. The structured pipeline's own prompts are "
-        "`structured_system.md` and `structured_user.md`."),
+      P("The same prompts are in the repo's `prompts/` folder. The API route of Stage B uses "
+        "`structured_system.md` and `structured_user.md` instead."),
       H2("Stage A: naive prompt"),
-      P("Sent exactly as written by the Stage A notebook, with the redacted documentation attached."),
+      P("Send it exactly as written, with the redacted documentation attached."),
       box(wrap(prompt_text("stage_a_naive.md")))]
 
-chat = (ROOT / "prompts/stage_b_chat.md").read_text(encoding="utf-8")
-m1 = chat.split("## Message 1 (context, send once)", 1)[1].split("## Message 2", 1)[0].strip()
-m2 = chat.split("## Message 2 (repeat per interaction)", 1)[1].strip()
-h += [KeepTogether([H2("Stage B, chat version: message 1 (send once)"), box(wrap(m1))]),
-      KeepTogether([H2("Stage B, chat version: message 2 (once per interaction)"), box(wrap(m2))])]
+h += [H2("Stage B: system prompt"),
+      P("Save it once in DARE's prompt library. The notebook also writes it to `chat/system_prompt.txt`."),
+      box(wrap(prompt_text("stage_b_dare_system.md"))),
+      KeepTogether([H2("Stage B: message template"),
+                    P("The notebook fills in the braces and writes one finished message per interaction."),
+                    box(wrap(prompt_text("stage_b_dare_message.md")))])]
 
 build(ROOT / "HW - LLM-Assisted Threat Modeling.pdf", "HW: LLM-Assisted Threat Modeling of KidsTube", SHORT, h)
 
@@ -366,15 +384,16 @@ r = [Paragraph("HW: Grading Rubric", S["title"]),
      P("This homework is graded out of 100 points. Points reward your judgment, not the quality of the LLM's "
        "output, so using a weaker model costs you nothing."),
      table([["Component", "Pts", "Full credit", "Common deductions"],
-            ["Setup and data handling", "5", "Provider, model, date and retention settings stated; redacted inputs "
+            ["Setup and data handling", "5", "Provider, model, date and data settings stated; same model for Stages A and B; redacted inputs "
              "used; no API keys in submitted notebooks", "Unredacted credentials sent (\u22125); model not named "
              "(\u22122); API key left in a notebook (\u22122)"],
-            ["Stage A", "15", "Notebook executed with outputs (or chat transcript pasted in); prompt sent verbatim "
+            ["Stage A", "15", "Notebook executed with outputs and the answer pasted in; prompt sent verbatim "
              "as one request; transcript attached; CSV mapped to own DFD; 2\u20133 sentence DFD comparison",
              "Prompt coached, edited or followed up (\u22125); no transcript (\u22123); no DFD comparison (\u22123); "
              "interactions not mapped (\u22122)"],
             ["Stage B", "20", "Notebook executed with outputs; trial run inspected; full DFD run with default "
-             "settings; settings, calls, tokens, time and cost reported; prompt edits described",
+             "settings; one new conversation per interaction; settings, messages, tokens and cost reported; prompt edits "
+             "and any workflow described",
              "Partial DFD run without reason (\u22128); no settings or stats (\u22125); trial log not inspected "
              "(\u22122); prompt edits not described (\u22123)"],
             ["Stage C: metric design", "15", "Three or more metrics with operational definitions; each justified "

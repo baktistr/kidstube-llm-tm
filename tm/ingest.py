@@ -16,7 +16,11 @@ REDACTIONS = [
     (re.compile(r"(?i)(username\s*:\s*)epsclass\d+"), r"\1[REDACTED]"),
     (re.compile(r"(?i)(mongodb://)[^\s'\"]+"), r"\1[REDACTED]"),
     (re.compile(r"(?i)(api[_-]?key|secret|token)(\s*[:=]\s*)['\"]?[A-Za-z0-9_\-]{16,}"), r"\1\2[REDACTED]"),
+    (re.compile(r"\b(?:sk-[A-Za-z0-9_\-]{16,}|AIza[A-Za-z0-9_\-]{30,}|AQ\.[A-Za-z0-9_\-]{20,})"), "[REDACTED_API_KEY]"),
 ]
+
+# Files that hold credentials, not documentation. They are never read, even if a pattern in config.yaml matches.
+CREDENTIAL_FILE = re.compile(r"(?i)(api[_-]?key|secret|credential|password|token)s?\.(txt|md|json|ya?ml|env)$")
 
 
 def redact(text: str) -> tuple[str, int]:
@@ -85,4 +89,8 @@ def expand(patterns: list[str], root: Path) -> list[Path]:
     out: list[Path] = []
     for pat in patterns:
         out.extend(sorted(root.glob(pat)))
-    return [p for p in out if p.is_file() and not p.name.startswith(".") and p.name != "README.md"]
+    skipped = [p.name for p in out if CREDENTIAL_FILE.search(p.name)]
+    if skipped:
+        print(f"Skipped, looks like credentials: {skipped}")
+    return [p for p in out if p.is_file() and not p.name.startswith(".") and p.name != "README.md"
+            and p.name not in skipped]

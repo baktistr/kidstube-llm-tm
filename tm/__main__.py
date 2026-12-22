@@ -1,7 +1,9 @@
 """CLI:  python -m tm <command>
 
-  check [--config C]            validate your DFD, list inputs, count planned LLM calls (no API calls)
-  structured [--only 1,2] [--config C]   Stage B: run the structured pipeline (optionally on some interactions)
+  check [--config C]            validate your DFD, list inputs, count planned messages and LLM calls (no API calls)
+  chat-export [--only 1,2] [--config C]  Stage B with DARE: write one message per interaction to paste
+  chat-import [--config C]      Stage B with DARE: check the saved answers and write the threat CSV
+  structured [--only 1,2] [--config C]   Stage B over an API: one call per interaction x position x category
   compare --manual M --llm L    build outputs/adjudication.csv
   score ADJUDICATION_CSV        compute precision / recall / hallucination rate after labelling
   redact FILE                   print a file with secrets redacted (use before pasting into a chat LLM)
@@ -11,6 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import chat
 from . import compare as cmp
 from . import pipeline
 from .ingest import read_any, redact
@@ -32,6 +35,7 @@ def check_dfd(config_path="config.yaml"):
         if not it.get("data"):
             problems.append(f"interaction {it.get('id')}: describe the personal data in `data`")
     print("\n".join(problems) if problems else f"DFD OK: {len(ids)} elements, {len(dfd['interactions'])} interactions")
+    print(f"DARE route: {len(dfd['interactions'])} messages, one per interaction. API route:")
     pipeline.run(config_path, dry_run=True)
     return not problems
 
@@ -44,6 +48,11 @@ def main(argv=None):
     s = sub.add_parser("structured")
     s.add_argument("--only", help="comma-separated interaction ids")
     s.add_argument("--config", default="config.yaml")
+    ce = sub.add_parser("chat-export")
+    ce.add_argument("--only", help="comma-separated interaction ids")
+    ce.add_argument("--config", default="config.yaml")
+    ci = sub.add_parser("chat-import")
+    ci.add_argument("--config", default="config.yaml")
     c = sub.add_parser("compare")
     c.add_argument("--manual", required=True)
     c.add_argument("--llm", required=True)
@@ -61,6 +70,10 @@ def main(argv=None):
         sys.exit(0 if check_dfd(a.config) else 1)
     if a.cmd == "structured":
         pipeline.run(a.config, only=a.only)
+    elif a.cmd == "chat-export":
+        chat.export(a.config, only=a.only)
+    elif a.cmd == "chat-import":
+        chat.import_answers(a.config)
     elif a.cmd == "compare":
         cmp.compare(a.manual, a.llm, a.out, a.depth)
     elif a.cmd == "score":

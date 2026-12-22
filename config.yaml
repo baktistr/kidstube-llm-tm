@@ -1,16 +1,16 @@
 llm:
-  provider: mock            # mock | cmu | anthropic | openai | gemini   (openai also covers Ollama / vLLM / LM Studio)
+  provider: mock            # mock | dare | anthropic | openai | gemini   (openai also covers Ollama / vLLM / LM Studio)
+                            # dare: chat app without an API; the notebooks write messages for you to paste
   model: mock               # e.g. claude-sonnet-4-5, gpt-4.1-mini, gemini-3.5-flash-lite, llama3.1:8b
-                            # cmu: any id from `python -m tm models` (what your gateway key allows)
-  temperature: 0.2
-  max_tokens: 2000
-  base_url: null            # e.g. http://localhost:11434/v1 for Ollama; cmu and gemini fill this in
+                            # dare: the model name exactly as DARE shows it. Use the same model for Stages A and B
+  temperature: 0.2          # with DARE, set the same value in the conversation settings
+  max_tokens: 2000          # per API call. A DARE answer covers a whole interaction: allow 8000 or more there
+  base_url: null            # e.g. http://localhost:11434/v1 for Ollama; gemini fills this in
   # Extra provider parameters, passed through to the API unchanged. Names must be ones your
   # provider accepts, or the call fails. Examples:
   #   anthropic: top_p, top_k, stop_sequences
   #   openai:    top_p, seed, stop, presence_penalty, frequency_penalty
   #   gemini:    top_p, seed, stop, reasoning_effort (low | medium | high)
-  #   cmu:       whatever the upstream model accepts (the gateway passes OpenAI parameters through)
   # Some models reject temperature (e.g. reasoning models); set temperature: null for those.
   params: {}
 
