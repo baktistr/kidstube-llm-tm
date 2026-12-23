@@ -1,10 +1,10 @@
-# Which LINDDUN threat types the structured pipeline asks about, at which position of an interaction.
+# Which LINDDUN threat types Stage B asks about (DARE and API route), at which position of an interaction.
 #   S  = source of the interaction, DF = the data flow itself, D = destination
 #
 # DEFAULT: every category at every position. This is deliberately over-inclusive: the LLM is told
 # it may answer "no applicable threat". Before you run Stage B, edit this file to match the
 # LINDDUN mapping table you used in Part 2, and note in your report what you changed and why.
-# Fewer cells = fewer calls = less cost, but possibly missed threats.
+# Fewer cells = shorter DARE messages, or fewer API calls = less cost, but possibly missed threats.
 
 categories:
   L:  {name: Linking,                        positions: [S, DF, D]}

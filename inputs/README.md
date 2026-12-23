@@ -10,4 +10,4 @@
 
 Secrets (test passwords, six-digit codes, VM hostnames/usernames, bcrypt hashes, connection strings)
 are redacted automatically before anything is sent to an LLM. Check with `python -m tm redact <file>`.
-Do NOT add the VM credentials, `.env` files, or database dumps containing real-looking user records.
+Do NOT add API keys (files named like `apikey.txt` are skipped, but keep them elsewhere), the VM credentials, `.env` files, or database dumps containing real-looking user records.

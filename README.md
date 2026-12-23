@@ -1,7 +1,7 @@
 # kidstube-llm-tm
 
 A deliberately small LLM-assisted LINDDUN threat modelling pipeline for KidsTube, continuing the threat modelling work from HW2.
-About 850 lines of Python you can read in one sitting, driven from three Jupyter notebooks. It is a teaching tool,
+About 900 lines of Python you can read in one sitting, driven from three Jupyter notebooks. It is a teaching tool,
 not a product: the point is to see *where* an LLM helps and *where* it fails compared to the threat model you built by hand.
 
 ```
