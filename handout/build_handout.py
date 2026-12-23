@@ -145,7 +145,7 @@ h += [H1("Overview"),
         "stage, use DARE (`dare.cmu.edu`) as the LLM, and finish with a reflection:"),
       bullets(["**Stage A, naive prompting.** One prompt, one request, the redacted documentation attached. "
                "Notebook: `notebooks/stage_a_naive.ipynb`.",
-               "**Stage B, structured prompting.** One DFD interaction at a time, with retrieved excerpts of the "
+               "**Stage B, structured prompting with RAG.** One DFD interaction at a time, with retrieved excerpts of the "
                "KidsTube documentation and the LINDDUN threat trees. "
                "Notebook: `notebooks/stage_b_structured.ipynb`.",
                "**Stage C, evaluation.** Decide how to measure the quality of an LLM threat model, defend your "
@@ -259,6 +259,13 @@ h += [H1("Stage B: structured prompting"),
                "again in a new conversation; do not repair threats by hand.",
                "Report the settings from `config_used.yaml` and the messages, tokens and cost. The notebook builds "
                "this table once you enter the numbers from DARE's usage page."], kind="number"),
+      P("**Stage B uses retrieval-augmented generation (RAG).** For each interaction, the notebook searches the redacted "
+        "documentation and the threat trees, puts the best-matching excerpts into the message, and the model answers "
+        "from them. The search is BM25, which matches keywords, not meaning: if your DFD says \u201cbirthday\u201d and "
+        "the documentation says \u201cdate of birth\u201d, it can miss the passage. Retrieval runs on your computer, so "
+        "leave DARE's own RAG (embeddings) off."),
+      P("RAG is not the only difference from Stage A. Stage B also gets your DFD, the threat trees, one interaction at a "
+        "time, and a fixed answer format. If Stage B does better, do not credit RAG alone."),
       P("**Granularity.** One message covers all categories and positions of an interaction. The API route asks about "
         "each category and position separately, as you did by hand, which is finer but takes hundreds of calls. Say "
         "which route you used. You may edit the prompts in `prompts/`, but keep the original run's output and describe "

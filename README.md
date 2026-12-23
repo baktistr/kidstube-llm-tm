@@ -123,6 +123,8 @@ label scheme, which you may use, extend with your own columns, or replace:
 
 `tm/ingest.py` loads PDFs/text, **redacts secrets** (test passwords, six-digit codes, VM hostnames and
 usernames, bcrypt hashes, connection strings), and chunks them. `tm/retrieve.py` is a 40-line BM25.
+Stage B is therefore a simple form of **retrieval-augmented generation (RAG)**, with keyword search instead of
+embeddings. It runs on your computer, so leave DARE's own RAG off.
 `tm/pipeline.py` (API route) loops over interactions x positions x categories, retrieves the top doc and threat-tree
 chunks for each, fills `prompts/structured_user.md`, and parses the JSON answer. `tm/chat.py` (DARE route) uses the
 same retrieval but writes one message per interaction from `prompts/stage_b_dare_message.md`, then checks and
